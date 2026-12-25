@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 development — M1
+
+- Add Unity Catalog named managed Delta tables and Auto Loader with persistent checkpoints.
+- Preserve every source line; deduplicate business events downstream.
+- Verify per-date/account/currency settlement, malformed JSON, corrections, late arrivals and replay.
+- Add staged Databricks acceptance notebook and local Spark regression coverage.
+- Keep the v0.1 notebook and evidence unchanged.
+
 ## 0.1.0 — 2026-11-03
 
 - Add deterministic synthetic payments and Delta Bronze ingestion.

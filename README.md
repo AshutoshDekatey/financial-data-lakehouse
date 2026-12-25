@@ -1,78 +1,86 @@
-# Financial Data Lakehouse — v0.1
+# Databricks Financial Intelligence Platform
 
-Independent Data Engineering portfolio project for financial-services payment processing;
-not an actual JPMC system. Python, PySpark, Spark SQL, Databricks and Delta Lake.
-AI-assisted implementation with executable verification; no real customer data.
+Independent engineering portfolio project built on the
+[verified v0.1 Financial Data Lakehouse](docs/versions/v0.1-readme.md).
+Uses deterministic synthetic financial transactions, never real customer data.
 
-`JSONL batches → Bronze raw Delta → Silver valid events/current state + quarantine → Gold settlement Delta`
+**Current delivery: M1 — implemented; all 5 local regression tests passed; Databricks acceptance pending.**
+This branch is a work in progress; later architecture is planned, not implemented.
 
-Two deterministic batches demonstrate duplicates, corrections, voids, late arrivals and
-invalid input. Amounts use integer minor units; currencies are never summed together.
-See [architecture](docs/architecture.md), [version notes](docs/versions/v0.1.md), and
-[execution evidence](docs/evidence.md).
+## Architecture and milestone gates
 
-## Local execution
+| Milestone | Engineering outcome | Status |
+|---|---|---|
+| M1 | Governed ingestion and reconciliation: Unity Catalog volumes, Auto Loader, PySpark, managed Delta tables, Spark SQL, quarantine and checkpoint replay | Implemented; local tests passed; Databricks acceptance pending |
+| M2 | Lakeflow declarative pipelines and Jobs: dependencies, quality checks, retries, job schedules, incremental processing and backfill | Planned |
+| M3 | Financial feature engineering, time-aware train/test splits, XGBoost baseline, MLflow experiments, registry/versioning and model serving | Planned |
+| M4 | Grounded AI financial investigation and explanation, evidence retrieval, structured responses and evaluation | Planned |
+| M5 | Declarative Automation Bundles, deployment configuration, identity/permissions, end-to-end test, resource cleanup | Planned |
 
-Requires Python 3.10+, Java 17+ and network access to PyPI/Maven Central.
-From the repository root:
+M1 design:
+
+```text
+AWS S3 (external volume) OR managed UC volume (fallback)
+     |
+     | immutable JSONL files
+     v
+Auto Loader (availableNow) ---- persistent checkpoint volume
+     |
+     v
+Unity Catalog managed Bronze Delta (raw JSON + source file)
+     |
+     +--> Quarantine (raw input + rejection reasons)
+     |
+     v
+Silver events (semantic dedup) --> Silver current (latest transaction version)
+     |
+     v
+Gold settlement (date + account + currency)
+     |
+     v
+Independent reconciliation against Silver
+```
+
+The fallback verifies Databricks/Unity Catalog functionality but **not external
+AWS S3 connectivity**. External AWS S3 is deliberately not provisioned here.
+No real financial/PII data, production deployment, benchmark or Databricks
+execution is claimed for this upgrade until verified.
+
+## Run M1
+
+Follow [M1 acceptance guide](docs/m1-acceptance.md) in a Databricks Git folder.
+Each stage must pass separately. The next milestone starts only after the project
+owner runs M1, provides actual output, and verifies deliberate break/recovery.
+
+### Local regression
+
+Python 3.10+, Java 17+, Maven Central and PyPI. Do not install these local Spark
+versions in Databricks, which already includes a compatible runtime.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -e '.[test]'
-python -m lakehouse.generate data
 python -m pytest -q
-python -m lakehouse.demo
 ```
 
-On environments where Java cannot use the inherited HTTPS proxy, use these additional
-commands before pytest/demo (Python retains proxy and TLS verification). Maven Central
-publishes SHA1 sidecars for these artifacts; the helper verifies them over HTTPS.
+For environments where Java cannot resolve Maven via the inherited proxy:
 
 ```bash
 python scripts/fetch_jars.py
 export LAKEHOUSE_JARS="$PWD/.cache/jars/delta-spark_2.13-4.0.0.jar,$PWD/.cache/jars/delta-storage-4.0.0.jar"
 python -m pytest -q
-python -m lakehouse.demo
 ```
 
-The demo writes ignored `artifacts/demo` Delta tables. Repeating it is safe for the same
-fixture version. Use a fresh output path when changing fixtures.
+Local execution on 2026-12-25: `5 passed in 176.79s` (Python 3.12, Java 21,
+Spark 4.0.1 / Delta 4.0.0). See [M1 evidence](docs/m1-evidence.md).
 
-## Databricks execution
+Local tests use Spark's text streaming source with Delta managed tables and
+checkpoints; they do **not** emulate Databricks Auto Loader, Unity Catalog or S3.
 
-1. Use an **existing classic Databricks Runtime 17.3 LTS** cluster with Spark/Delta
-   included. Do not install the local pinned PySpark/Delta packages on the cluster.
-   The successful user-reported run did not specify its runtime version.
-2. Add this repository as a Databricks Git folder. Open
-   `notebooks/financial_lakehouse.py` as a Python source notebook and attach the cluster.
-3. Have WRITE/READ VOLUME and USE CATALOG/SCHEMA permissions on an existing Unity
-   Catalog volume. Enter a fresh path such as
-   `/Volumes/<catalog>/<schema>/<volume>/financial_v01` in `output_root`.
-   No resources are provisioned by this notebook.
-4. Run all cells. If notebook working directory differs, set `repo` in the first cell
-   to the absolute Git folder path. It must contain `src/lakehouse`.
-5. Assertions must report totals **12500 → 15000 → 15000**, all reconciliations true,
-   and two quarantined records. Inspect both displayed tables.
-6. Run all cells again to verify rerun behavior. Tables persist; processes need not.
+## Documentation
 
-Verification: the project owner successfully executed the notebook in Databricks
-and reported matching reconciliation totals **12500 → 15000 → 15000**, with two
-settled transactions at every step. Gold settlement and quarantine tables were
-printed. This confirms the supplied scenario and its in-notebook batch rerun.
-See [evidence and provenance](docs/evidence.md) for the exact output.
-
-The three automated tests were executed locally; the full exceptional-case suite,
-concurrent writers, scale performance, cross-table failure recovery and a second
-complete notebook execution remain unverified on Databricks. The remote runtime
-version was not supplied. No production deployment or benchmark is claimed.
-This is batch processing, not streaming.
-
-## Expected final settlement
-
-| Date | Account | Currency | Transactions | Amount (minor units) |
-|---|---|---|---:|---:|
-| 2026-01-01 | acct_001 | USD | 1 | 3000 |
-| 2026-01-02 | acct_001 | USD | 1 | 12000 |
-
-See limitations in the architecture document before adapting this to production.
+- [M1 setup, acceptance and cleanup](docs/m1-acceptance.md)
+- [v0.1 evidence](docs/evidence.md) (historical baseline, not M1 evidence)
+- [v0.1 architecture](docs/architecture.md)
+- [v0.1 version notes](docs/versions/v0.1.md)
