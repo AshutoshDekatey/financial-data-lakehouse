@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 development — M2
+
+- Record M1 owner-reported managed-storage acceptance and recovery.
+- Add triggered Lakeflow streaming table and materialized views, warning/fail expectations and quarantine.
+- Add serverless Jobs setup, paused schedule, task dependencies, retry policy and independent verification.
+- Add late historical backfill and failed-task repair acceptance scenario.
+
 ## 0.2.0 development — M1
 
 - Add Unity Catalog named managed Delta tables and Auto Loader with persistent checkpoints.
