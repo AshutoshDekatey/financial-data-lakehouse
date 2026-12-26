@@ -39,6 +39,16 @@ The serving payload also round-tripped through Databricks SDK 0.180.0
 accepts dataframe_records. This is an offline model-shape check, not a live
 endpoint test.
 
+## Combined local regression
+
+```text
+python -m pytest -q
+...........                                                              [100%]
+11 passed in 383.98s (0:06:23)
+```
+
+All M1, M2 and M3 local regression tests passed in the same run.
+
 ## Databricks verification — pending
 
 Run the [M3 acceptance](m3-acceptance.md) notebooks in the existing workspace.
