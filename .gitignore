@@ -9,3 +9,6 @@ spark-warehouse/
 .metals/
 
 .cache/
+
+mlruns/
+mlflow.db

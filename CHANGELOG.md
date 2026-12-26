@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 development — M3
+
+- Record owner-confirmed M2 Job runs and failed-task repair.
+- Add synthetic historical payment fixtures, leakage-safe Spark feature engineering and UC offline feature table.
+- Add temporal split, CPU XGBoost, baseline and validation-selected threshold, training Pearson correlations and importance.
+- Log MLflow metrics/signature, register version and alias, score M2 original requests, and add temporary serving endpoint acceptance/cleanup.
+
 ## 0.2.0 development — M2
 
 - Record M1 owner-reported managed-storage acceptance and recovery.
